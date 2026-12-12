@@ -29,7 +29,7 @@ function rating(a,detail=false) {
   return `<div class="work-rating${valid?'':' unrated'}" role="img" aria-label="${valid?'豆瓣评分 '+num.toFixed(1)+' 分，满分 10 分':'暂无评分'}">${detail&&valid?'<span class="rating-source">豆瓣评分</span>':''}<span class="rating-stars" aria-hidden="true">${stars}</span>${valid?`<span class="rating-num">${num.toFixed(1)}</span>`:'<span class="rating-empty">暂无评分</span>'}</div>`;
 }
 function card(a,i=0) {
-  return `<a class="work-card" href="${esc(url(a))}" aria-label="查看《${esc(a.name)}》"><div class="cover-box">${image(a,{eager:i<4})}<span class="cover-enter" aria-hidden="true">查看作品 ↗</span></div><div class="card-caption"><h3>${esc(a.name)}</h3><span class="card-year">${date(a)}</span><p>${esc(a.group)}</p>${rating(a)}</div></a>`;
+  return `<a class="work-card" href="${esc(url(a))}" aria-label="查看《${esc(a.name)}》"><div class="cover-box">${image(a,{eager:i<4})}<span class="cover-enter" aria-hidden="true">查看作品 <span class="rise">↗</span></span></div><div class="card-caption"><h3>${esc(a.name)}</h3><span class="card-year">${date(a)}</span><p>${esc(a.group)}</p>${rating(a)}</div></a>`;
 }
 function home() {
   const s=summary(albums), latest=albums[0];
@@ -39,15 +39,15 @@ function home() {
   const decades=[...new Set(ascending.map(a=>Math.floor(a.year/10)*10))];
   main.innerHTML=`
     <section class="home-hero section-wrap">
-      <div class="hero-intro"><p class="eyebrow">非官方作品档案 <span> / </span> DOU WEI GALLERY</p><h1>窦唯<span>作品展</span></h1><p class="hero-note">作品还在继续，故事未有终章。</p><a class="text-link hero-link" href="works.html?sort=asc">从最初的作品开始 <span>↗</span></a><div class="hero-meta"><span>${s.first} — ${s.last}</span><span>已收录 <b data-count>${s.count}</b> 部作品</span></div></div>
+      <div class="hero-intro"><p class="eyebrow">非官方作品档案 <span> / </span> DOU WEI GALLERY</p><h1>窦唯<span>作品展</span></h1><p class="hero-note">作品还在继续，故事未有终章。</p><a class="text-link hero-link" href="works.html?sort=asc">从最初的作品开始 <span>↗</span></a><div class="hero-meta"><span><b data-count>${s.count}</b> 部已收录作品</span><span>${s.first} — ${s.last}</span></div></div>
       <figure class="feature"><div class="feature-label"><span class="eyebrow">最新发行</span><span class="serial">${date(latest)}</span></div><a class="feature-link" href="${esc(url(latest))}"><div class="feature-cover">${image(latest,{eager:true})}</div><figcaption><div><h2 data-latest>${esc(latest.name)}</h2><p>${esc(latest.group)} · ${esc(latest.type||'作品')} · ${esc(medium(latest.medium))}</p></div><span class="feature-arrow" aria-hidden="true">↗</span></figcaption></a></figure>
     </section>
     <section class="recent section-wrap" aria-labelledby="recent-title"><div class="section-heading"><div><span class="eyebrow">01 / RECENT RELEASES</span><h2 id="recent-title">近作</h2></div><a class="text-link" href="works.html?sort=desc">查看全部作品 ↗</a></div><div class="recent-grid">${recent.map(card).join('')}</div></section>
     <section class="time-exhibit section-wrap" aria-labelledby="time-title"><div class="section-heading"><div><span class="eyebrow">02 / THROUGH THE YEARS</span><div class="time-title-row"><h2 id="time-title">往年作品</h2><button type="button" class="album-share decade-refresh" data-refresh-decades><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 7h-5m5 0V2M4 17h5m-5 0v5"/><path d="M20 7a8 8 0 0 0-14-2M4 17a8 8 0 0 0 14 2"/></svg><span>换一批</span></button></div></div><p class="section-note">每个年代，随手翻一张。</p></div><div class="decades">${decades.map(d=>{
       const items=ascending.filter(a=>a.year>=d&&a.year<d+10), a=items[0];
-      return `<a class="decade" href="works.html?${new URLSearchParams({year:String(d)+'s',sort:'asc'})}"><div class="decade-head"><h3>${d}<small>s</small></h3><span>${items.length} 部作品 ↗</span></div><div class="decade-image">${image(a)}</div><p>${esc(a.name)} <span>${a.year}</span></p></a>`;
+      return `<a class="decade" href="works.html?${new URLSearchParams({year:String(d)+'s',sort:'asc'})}"><div class="decade-head"><h3>${d}<small>s</small></h3><span>${items.length} 部作品 <span class="rise" aria-hidden="true">↗</span></span></div><div class="decade-image">${image(a)}</div><p>${esc(a.name)} <span>${a.year}</span></p></a>`;
     }).join('')}</div><p class="small-note">年代封面可点击「换一批」随机切换；数量按当前档案统计。</p></section>
-    <section class="about section-wrap" id="about"><div><span class="eyebrow">03 / ABOUT THIS GALLERY</span><h2>记录窦唯历年<br>公开发行的作品。</h2></div><div class="about-body"><p>未能尽数收录，亦无所憾。</p><p>许多作品没有说明、评分或歌词，我们也无从得知创作的动机与背后的故事。也许听众能得到的，本就只有作品本身。这里不替那些留白作解释。</p><p>这些年，作品仍在陆续发布，发布的地方却未必固定。能在每次发布时记下一笔，就不必等若干年后，再去零散的网址里寻找当初的线索。</p><p class="about-boundary">本页面为非官方、非商业性的作品展示，不提供音频、试听、下载或流媒体跳转。封面与原始作品介绍的权利归相应权利人。</p></div></section>`;
+    <section class="about section-wrap" id="about"><div><span class="eyebrow">03 / ABOUT THIS GALLERY</span><h2>记录窦唯历年<br>公开发行的作品。</h2></div><div class="about-body"><blockquote>未能尽数收录，亦无所憾。</blockquote><p>许多作品没有说明、评分或歌词，我们也无从得知创作的动机与背后的故事。也许听众能得到的，本就只有作品本身。这里不替那些留白作解释。</p><p>这些年，作品仍在陆续发布，发布的地方却未必固定。每次发布时，及时记录一笔。毕竟今日俯拾即是的信息，来日未必还有迹可循。</p><p>也很感谢窦先生，让我看到了某种生活状态的可能性。</p><hr><p class="about-boundary">本页面为非官方、非商业性的作品展示，不提供音频、试听、下载或流媒体跳转。封面与原始作品介绍的权利归相应权利人。</p></div></section>`;
   const decadeItems=decades.map(d=>ascending.filter(a=>a.year>=d&&a.year<d+10));
   const displayed=decadeItems.map(items=>items[0]);
   const decadeCards=main.querySelectorAll('.decade');
@@ -57,8 +57,28 @@ function home() {
       if(!choices.length)return;
       const a=choices[Math.floor(Math.random()*choices.length)];
       displayed[i]=a;
-      decadeCards[i].querySelector('.decade-image').innerHTML=image(a,{eager:true});
-      decadeCards[i].querySelector('p').innerHTML=`${esc(a.name)} <span>${a.year}</span>`;
+      const card=decadeCards[i];
+      card.querySelectorAll('.previous-art').forEach(el=>el.remove());
+      const art=card.querySelector('.decade-image'), caption=card.querySelector('p');
+      const fade=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const previous=[];
+      if(fade){
+        const label=document.createElement('div');
+        label.className='old-caption';
+        label.innerHTML=caption.innerHTML;
+        previous.push(art.cloneNode(true),label);
+      }
+      art.innerHTML=image(a,{eager:true});
+      caption.innerHTML=`${esc(a.name)} <span>${a.year}</span>`;
+      previous.forEach((old,j)=>{
+        const current=j?caption:art;
+        old.classList.add('previous-art');
+        old.setAttribute('aria-hidden','true');
+        current.after(old);
+        old.style.top=current.offsetTop+'px';
+        old.style.left=current.offsetLeft+'px';
+        old.addEventListener('animationend',()=>old.remove(),{once:true});
+      });
     });
   });
 }
@@ -85,24 +105,45 @@ function works() {
     holder.innerHTML=selected.length?[...byYear].map(([year,items])=>`<section class="year-section" id="year-${year}"><div class="year-heading"><h2>${year}</h2><p>${items.length} 部作品</p><span class="year-line"></span></div><div class="works-grid">${items.map(card).join('')}</div></section>`).join(''):'<div class="empty-state"><h2>这里暂时没有作品。</h2><p>换一个关键词，或清除筛选重新浏览。</p></div>';
     main.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===state.view)));
     const query=new URLSearchParams();for(const [k,v]of Object.entries(state))if(v)query.set(k,v);
-    history.replaceState(null,'','works.html?'+query);storage.set('dw-gallery-return',location.pathname+location.search);
+    history.replaceState(null,'','works.html?'+query);
   };
   form.addEventListener('submit',e=>e.preventDefault());
   form.addEventListener('input',e=>{if(e.target.name==='q'){state.q=e.target.value;render();}});
   form.addEventListener('change',e=>{if(e.target.name && e.target.name!=='q'){state[e.target.name]=e.target.value;render();}});
   main.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{state.view=b.dataset.view;render();}));
   main.querySelector('[data-reset]').addEventListener('click',()=>{Object.assign(state,{q:'',year:'',group:''});for(const k of ['q','year','group'])form.elements[k].value='';render();});
-  main.addEventListener('click',e=>{if(e.target.closest('.work-card'))storage.set('dw-gallery-scroll',String(scrollY));});
+  main.addEventListener('click',e=>{
+    if(!e.target.closest('.work-card'))return;
+    history.replaceState({listY:scrollY},'');
+    storage.set('dw-gallery-return',location.href);
+    storage.set('dw-gallery-scroll',String(scrollY));
+  });
+  const y=history.state?.listY??Number(params.get('restoreY'));
   render();
-  if(params.get('restore')==='1'){const y=Number(storage.get('dw-gallery-scroll')||0);requestAnimationFrame(()=>scrollTo(0,y));}
+  if(Number.isFinite(y)&&y>0){
+    history.replaceState({listY:y},'');
+    requestAnimationFrame(()=>scrollTo({top:y,behavior:'instant'}));
+  }
 }
 function detail() {
   const id=new URLSearchParams(location.search).get('id'), a=albums.find(a=>a.short===id||a.id===id);
   if(!a){main.innerHTML='<section class="empty-state"><p class="eyebrow">WORK NOT FOUND</p><h1>该详情页面已失效</h1><p>作品资料可能已更正，请回到主页检索。</p><a class="text-link" href="index.html">返回作品展首页 ↗</a></section>';return;}
   document.title=a.name+' · 窦唯作品展';
-  const saved=storage.get('dw-gallery-return');
+  const from=document.referrer?new URL(document.referrer):null;
+  const list=new URL('works.html',location.href);
+  const fromList=from?.origin===list.origin&&from.pathname===list.pathname;
+  const adjacent=from?.origin===location.origin&&from.pathname===location.pathname;
+  const saved=history.state?.listBack||(fromList?from.href:adjacent?storage.get('dw-detail-back'):null);
   let back='works.html';
-  if(saved){const target=new URL(saved,location.href);if(target.origin===location.origin&&target.pathname===new URL('works.html',location.href).pathname){target.searchParams.set('restore','1');back=target.pathname+target.search;}}
+  if(saved){
+    const target=new URL(saved,location.href);
+    if(target.origin===list.origin&&target.pathname===list.pathname){
+      if(fromList&&from.href===storage.get('dw-gallery-return'))target.searchParams.set('restoreY',storage.get('dw-gallery-scroll')||'0');
+      back=target.pathname+target.search;
+    }
+  }
+  history.replaceState({listBack:back},'');
+  storage.set('dw-detail-back',back);
   const i=albums.indexOf(a), earlier=albums[i+1], later=albums[i-1];
   main.innerHTML=`<div class="detail-nav section-wrap"><a class="text-link" data-back href="${esc(back)}">← 返回作品展</a><span class="serial">${a.year} / ${esc(a.group)}</span></div><article class="work-detail section-wrap"><div class="detail-art"><button class="detail-cover" type="button" aria-label="放大《${esc(a.name)}》封面">${image(a,{eager:true,full:true})}<span>查看完整封面 ↗</span></button><p class="art-note">原始封面 · 保留原貌</p></div><div class="detail-copy"><p class="eyebrow">${esc(a.type||'作品')} / ${date(a)}</p><div class="detail-title-row"><h1>${esc(a.name)}</h1><button type="button" class="album-share" aria-label="分享本专辑" title="分享本专辑"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2"/><circle cx="6" cy="12" r="2"/><circle cx="18" cy="19" r="2"/><path d="m8 11 8-5m-8 7 8 5"/></svg><span>分享</span></button></div><p class="detail-artist">${esc(a.group)}</p>${rating(a,true)}<dl class="metadata"><div><dt>发行日期</dt><dd>${date(a)}</dd></div><div><dt>发行介质</dt><dd>${esc(medium(a.medium))}</dd></div>${a.artist&&a.artist!==a.group?`<div><dt>参与艺术家</dt><dd>${esc(a.artist)}</dd></div>`:''}</dl>
       ${a.tracks.length?`<section class="track-section"><div class="minor-heading"><h2>曲目</h2><span>${a.tracks.length} TRACK${a.tracks.length===1?'':'S'}</span></div><ol class="track-list">${a.tracks.map((t,n)=>`<li><span class="track-no">${esc(t.no??n+1).padStart(2,'0')}</span><span class="track-title">${esc(t.title||'未注明曲名')}</span><time>${esc(t.duration||'—')}</time></li>`).join('')}</ol></section>`:'<p class="small-note">曲目资料尚未收录。</p>'}

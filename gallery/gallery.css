@@ -40,3 +40,31 @@
 .fold>summary:hover>span{color:var(--soft)}
 .notes{margin-top:43px}
 .notes-text{white-space:pre-wrap;font-size:13px;line-height:2.05;color:var(--soft);padding-top:18px;overflow-wrap:anywhere}
+
+/* Collection inscription */
+.hero-meta{flex-direction:column;align-items:flex-start;gap:10px;color:var(--soft)}
+.hero-meta>span:first-child{display:flex;align-items:baseline;gap:9px;font:14px/1.4 var(--sans);letter-spacing:.06em}
+.hero-meta b{font:600 clamp(26px,2.4vw,36px)/1.1 var(--sans);letter-spacing:0;font-variant-numeric:tabular-nums}
+.hero-meta>span:last-child{font:13px/1.5 var(--mono);letter-spacing:.06em}
+.about-body blockquote{margin:0 0 22px;font:19px/1.8 var(--serif);letter-spacing:.05em}
+.about-body hr{border:0;border-top:1px solid var(--line);margin:28px 0 18px}
+.decade{position:relative}
+.decade-image{overflow:hidden}
+.decade .previous-art{position:absolute;margin:0!important;pointer-events:none;animation:retire 260ms ease-in-out forwards}
+.decade .old-caption{width:100%;background:var(--bg);font-size:12px;color:var(--soft);display:flex;justify-content:space-between;gap:10px}
+.old-caption span{font:10px var(--mono);color:var(--dim)}
+@media(max-width:760px){.decade .old-caption{font-size:11px;flex-wrap:wrap}}
+@keyframes retire{from{opacity:1}to{opacity:0}}
+.rise,.hero-link span{display:inline-block}
+@media(hover:hover) and (pointer:fine){
+  :is(.work-card,.feature-link,.decade) img{transition:filter .2s ease,transform .25s ease-out}
+  .card-caption h3,.feature-link h2,.decade p{transition:color .18s ease}
+  .rise,.hero-link span,.feature-arrow{transition:transform .2s ease-out,color .18s ease}
+  :is(.work-card,.feature-link,.decade):hover img{filter:brightness(1.06)}
+  .work-card:hover h3,.feature-link:hover h2,.decade:hover p{color:#fffdf5}
+  @media(prefers-reduced-motion:no-preference){
+    :is(.work-card,.feature-link,.decade):hover img{transform:scale(1.02)}
+    :is(.work-card,.decade):hover .rise,.feature-link:hover .feature-arrow,.hero-link:hover span{transform:translate(3px,-3px)}
+  }
+}
+@media(prefers-reduced-motion:reduce){.previous-art{display:none!important}}
