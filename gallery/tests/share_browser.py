@@ -97,6 +97,35 @@ async def main():
         await page.evaluate('''() => { window.__copied=''; navigator.clipboard.writeText=(s)=>{window.__copied=s;return Promise.resolve()}; }''')
         await page.get_by_role('button',name='复制链接').click()
         assert await page.evaluate('window.__copied')==share_link
+        styles=page.locator('.share-styles button')
+        assert await styles.count()==3, '缺少分享样式选择'
+        assert await styles.all_text_contents()==['馆藏版','作品版','海报版']
+        await page.evaluate('()=>{navigator.clipboard.write=async items=>{window.image=await items[0].getType("image/png")}}')
+        for width in (390,1280):
+            await page.set_viewport_size({'width':width,'height':850})
+            urls=set()
+            for i in range(3):
+                await styles.nth(i).click()
+                assert await styles.nth(i).get_attribute('aria-pressed')=='true'
+                await page.locator('.share-card-image').evaluate('el=>el.decode()')
+                assert await page.evaluate('''()=>{
+                  const q=s=>document.querySelector(s),img=q('.share-card-image');
+                  return q('.share-dialog').scrollWidth<=q('.share-dialog').clientWidth &&
+                    q('.share-help').getBoundingClientRect().bottom<=q('.share-styles').getBoundingClientRect().top &&
+                    q('.share-styles').getBoundingClientRect().bottom<=q('.share-actions').getBoundingClientRect().top &&
+                    img.src===q('.share-download').href && img.naturalWidth===900 && img.naturalHeight===1200
+                }''')
+                urls.add(await page.locator('.share-download').get_attribute('href'))
+                await page.locator('[data-copy-image]').click()
+                assert await page.evaluate('''async()=>{
+                  const a=new Uint8Array(await image.arrayBuffer());
+                  const b=new Uint8Array(await (await fetch(document.querySelector('.share-download').href)).arrayBuffer());
+                  return a.length===b.length && a.every((v,k)=>v===b[k]);
+                }''')
+            assert len(urls)==3
+        await page.keyboard.press('Escape')
+        await page.locator('[data-share-open]').first.click()
+        assert not await page.locator('.share-styles').is_visible()
         # Short link resolves, and so does the legacy long id (checked above).
         await page.goto(BASE+'work.html?id='+short_id,wait_until='networkidle')
         assert await page.locator('.detail-copy h1').inner_text()=='秋兴赋'
