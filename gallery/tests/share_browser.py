@@ -35,6 +35,8 @@ async def main():
         await page.goto(BASE+'index.html',wait_until='networkidle')
         assert await page.locator('.site-header nav > :last-child').inner_text() == '分享本站'
         await page.get_by_role('button',name='分享本站').first.click()
+        # Wait for PNG generation so its completion message cannot race copy feedback.
+        await page.locator('.share-card-image[src]').evaluate('img=>img.decode()')
         # Deterministic clipboard mock tests the user gesture path without OS permissions.
         await page.evaluate('''() => { window.__copied=''; navigator.clipboard.writeText=(s)=>{window.__copied=s;return Promise.resolve()}; }''')
         await page.get_by_role('button',name='复制链接').click()
@@ -83,6 +85,7 @@ async def main():
         assert 192<=y2-y1+1<=208,geometry['rect']
         assert abs((x1+x2)/2-747)<=2,geometry['rect']
         assert any(t['text']=='兴来每独往，胜事空自知' and t['x']==102 and t['y']==225 for t in geometry['text'])
+        assert sorted(t['y'] for t in geometry['text'] if t['text']=='2026 年度第 44 张专辑')==[1069,1076,1147]
         for label in ('《秋兴赋》','2026.10.24  /  朝简'):
             assert any(t['text']==label and t['align']=='center' and t['x']==450 for t in geometry['text']),label
         for label,y in [('imartinw29.github.io/DouWei_Albums_Library/gallery/',1102),('非官方整理 · 不提供音频或下载',1131)]:

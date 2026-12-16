@@ -2,6 +2,14 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { existsSync } from 'node:fs';
 const moduleUrl = new URL('../data.mjs', import.meta.url);
+test('annual numbers follow dates, break ties in gallery order and reset each year', async()=>{
+  const {prepare,selectWorks}=await import(moduleUrl);
+  const raw=[{name:'新',date:'2026-03-01'},{name:'乙',date:'2026-02-01'},{name:'旧',date:'2025-12-31'},{name:'甲',date:'2026-02-01'}];
+  const data=prepare(raw);
+  assert.deepEqual(data.map(x=>x.yearNumber),[3,1,2,1]);
+  assert.deepEqual(prepare([...raw].reverse()),data);
+  assert.equal(selectWorks(data,{q:'新'})[0].yearNumber,3);
+});
 test('shared data module exists and sorts releases rather than array order', async () => {
   assert.ok(existsSync(moduleUrl), 'Gallery data module has not been implemented');
   const { prepare, summary } = await import(moduleUrl);

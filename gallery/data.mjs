@@ -11,7 +11,7 @@ export function prepare(raw) {
   if (!Array.isArray(raw)) throw new Error('作品数据格式不正确');
   const ids = new Set();
   const shorts = new Set();
-  return raw.map(a => {
+  const works = raw.map(a => {
     if (!a || typeof a.name !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(a.date || '') || Number.isNaN(Date.parse(a.date)) || new Date(a.date).toISOString().slice(0,10) !== a.date) throw new Error('存在名称或发行日期不完整的作品');
     const id = [a.date,a.name,a.album_artist || a.artist || ''].join('|');
     if (ids.has(id)) throw new Error('存在重复作品：' + a.name);
@@ -21,6 +21,13 @@ export function prepare(raw) {
     shorts.add(short);
     return {...a, id, short, year:Number(a.date.slice(0,4)), group:a.album_artist || a.artist || '未注明', tracks:Array.isArray(a.tracks) ? a.tracks : []};
   }).sort((a,b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id,'zh-CN'));
+  // Number the full catalogue before filtering. Same-day releases keep gallery order.
+  let year, number=0;
+  for (const work of [...works].sort((a,b)=>a.date.localeCompare(b.date))) {
+    if (year!==work.year) { year=work.year; number=0; }
+    work.yearNumber=++number;
+  }
+  return works;
 }
 export function selectWorks(data, {q='', year='', group='', sort='desc'} = {}) {
   const query = q.trim().toLocaleLowerCase();

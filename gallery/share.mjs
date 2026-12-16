@@ -42,6 +42,9 @@ function drawQr(url,size,level='H',border=4){
   }
   return canvas;
 }
+function annualLabel(album){
+  return Number.isInteger(album.yearNumber) ? `${album.year} 年度第 ${album.yearNumber} 张专辑` : '';
+}
 function makeAlbumCard(ctx,album,cover,qr){
   ctx.fillStyle='#e9e6de';ctx.font='36px "DW Gallery Serif", "Noto Serif CJK SC", serif';ctx.fillText('兴来每独往，胜事空自知',102,225,380);
   ctx.fillStyle='#b4b5ad';ctx.font='18px sans-serif';ctx.fillText('——收录窦唯自1994年以来的作品',103,281,380);
@@ -51,8 +54,9 @@ function makeAlbumCard(ctx,album,cover,qr){
   ctx.fillStyle='#252722';ctx.fillRect(180,420,540,540);
   if(cover)placeCover(ctx,cover,180,420,540);
   else {ctx.fillStyle='#b4b5ad';ctx.font='32px serif';ctx.textAlign='center';ctx.fillText('封面暂未载入',450,670);}
-  ctx.textAlign='center';ctx.fillStyle='#e9e6de';ctx.font='37px "DW Gallery Serif", "Noto Serif CJK SC", serif';ctx.fillText('《'+album.name+'》',450,1019,696);
-  ctx.fillStyle='#b4b5ad';ctx.font='21px sans-serif';ctx.fillText(album.date.replaceAll('-','.')+'  /  '+album.group,450,1058,696);
+  ctx.textAlign='center';ctx.fillStyle='#e9e6de';ctx.font='37px "DW Gallery Serif", "Noto Serif CJK SC", serif';ctx.fillText('《'+album.name+'》',450,1005,696);
+  ctx.fillStyle='#b4b5ad';ctx.font='21px sans-serif';ctx.fillText(album.date.replaceAll('-','.')+'  /  '+album.group,450,1039,696);
+  ctx.fillText(annualLabel(album),450,1069,696);
   ctx.textAlign='center';ctx.font='19px sans-serif';ctx.fillText('imartinw29.github.io/DouWei_Albums_Library/gallery/',450,1102,696);
   ctx.font='17px sans-serif';ctx.fillText('非官方整理 · 不提供音频或下载',450,1131,696);
   return qr;
@@ -79,8 +83,9 @@ function drawEdition(ctx,album,cover,qr,index){
   if(index===1){
     line(mark,64,94,27,740,muted);
     if(cover)placeCover(ctx,cover,64,146,772);
-    line(album.name,64,1010,65,568,paper,false,true);
-    line(`${date}  /  ${album.group}`,66,1069,30,560,muted);
+    line(album.name,64,986,60,568,paper,false,true);
+    line(`${date}  /  ${album.group}`,66,1036,29,560,muted);
+    line(annualLabel(album),66,1076,27,560,muted);
     ctx.fillStyle='#55584e';ctx.fillRect(64,1104,558,2);
     line('窦唯 · 作品展',64,1151,24,550,muted);
     ctx.drawImage(qr,636,950,200,200);
@@ -95,8 +100,9 @@ function drawEdition(ctx,album,cover,qr,index){
     for(let i=0;i<pixels.length;i+=4){r+=pixels[i];g+=pixels[i+1];b+=pixels[i+2];}
     ctx.fillStyle=`rgb(${r/900},${g/900},${b/900})`;ctx.fillRect(0,0,900,80);
     line(mark,54,50,24,790,(r*.299+g*.587+b*.114)/900>149?'#191916':'#fffdf6');
-    line(album.name,52,1094,52,605,paper,false,true);
-    line(`${date}  ·  窦唯作品展`,54,1153,27,600,muted);
+    line(album.name,52,1054,52,605,paper,false,true);
+    line(`${date}  ·  窦唯作品展`,54,1105,27,600,muted);
+    line(annualLabel(album),54,1147,27,600,muted);
     ctx.drawImage(qr,670,990,200,200);
   }
   if(!cover)line('封面暂未载入',450,600,32,600,muted,true);
